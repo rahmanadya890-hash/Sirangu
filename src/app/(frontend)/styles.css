@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lato:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #fbf3ea;
+  --color-ink: #2c1815;
+  --color-sirangu: #a51e14;
+  --color-wine: #920e09;
+  --color-marigold: #f2b544;
+  --color-blush: #fadddc;
+  --color-rule: #b9b9b9;
+  --color-muted: #615d5d;
+  --color-success: #22761b;
+  --font-sans: 'Lato', sans-serif;
+  --font-display: 'DM Sans', sans-serif;
+}
+
+@layer base {
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}
