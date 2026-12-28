@@ -25,58 +25,73 @@ export async function GET() {
 
     const now = new Date()
 
-const today = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Jakarta',
-}).format(now)
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+    }).format(now)
 
-const tomorrowDate = new Date(`${today}T00:00:00+07:00`)
-tomorrowDate.setDate(tomorrowDate.getDate() + 1)
+    const tomorrowDate = new Date(`${today}T00:00:00+07:00`)
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1)
 
-const tomorrow = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Jakarta',
-}).format(tomorrowDate)
+    const tomorrow = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+    }).format(tomorrowDate)
 
-const [ordersToday, materials, ledger] = await Promise.all([
-  payload.find({
-    ...policy,
-    collection: 'orders',
-    pagination: false,
-    sort: '-createdAt',
-    where: {
-      and: [
-        {
-          createdAt: {
-            greater_than_equal: `${today}T00:00:00.000+07:00`,
+    const [orders, materials, ledger] = await Promise.all([
+      payload.find({
+        ...policy,
+        collection: 'orders',
+        pagination: false,
+        sort: '-createdAt',
+        where: {
+          or: [
+            {
+              stage: {
+                in: ['verify', 'processing'],
+              },
+            },
+            {
+              and: [
+                {
+                  stage: {
+                    equals: 'finished',
+                  },
+                },
+                {
+                  createdAt: {
+                    greater_than_equal: `${today}T00:00:00.000+07:00`,
+                  },
+                },
+                {
+                  createdAt: {
+                    less_than: `${tomorrow}T00:00:00.000+07:00`,
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      }),
+
+      payload.find({
+        ...policy,
+        collection: 'materials',
+        pagination: false,
+        sort: 'name',
+        where: {
+          active: {
+            equals: true,
           },
         },
-        {
-          createdAt: {
-            less_than: `${tomorrow}T00:00:00.000+07:00`,
-          },
-        },
-      ],
-    },
-  }),
+      }),
 
-  payload.find({
-    ...policy,
-    collection: 'materials',
-    pagination: false,
-    sort: 'name',
-    where: {
-      active: {
-        equals: true,
-      },
-    },
-  }),
+      payload.find({
+        ...policy,
+        collection: 'stock-movements',
+        pagination: false,
+        sort: ['createdAt', 'id'],
+      }),
+    ])
 
-  payload.find({
-    ...policy,
-    collection: 'stock-movements',
-    pagination: false,
-    sort: ['createdAt', 'id'],
-  }),
-])
     const stock = materials.docs.map((material) => ({
       ...material,
       amount: stockBalance(
@@ -99,7 +114,7 @@ const [ordersToday, materials, ledger] = await Promise.all([
     })
 
     return Response.json({
-      orders: ordersToday.docs.map(orderView),
+      orders: orders.docs.map(orderView),
       stock,
       log,
     })
@@ -173,18 +188,18 @@ export async function POST(request: Request) {
       return invalid('Periksa jumlah dan tanggal.')
     }
 
-  await payload.create({
-  collection: 'stock-movements',
-  user,
-  overrideAccess: false,
-  data: {
-    material: Number(recordId),
-    mode,
-    amount,
-    date: new Date(date).toISOString(),
-    note: typeof note === 'string'
-      ? note.trim().slice(0, 160)
-      : '',
+    await payload.create({
+      collection: 'stock-movements',
+      user,
+      overrideAccess: false,
+      data: {
+        material: Number(recordId),
+        mode,
+        amount,
+        date: new Date(date).toISOString(),
+        note: typeof note === 'string'
+          ? note.trim().slice(0, 160)
+          : '',
       },
     })
 
