@@ -19,4 +19,4 @@ overrides:
   'monaco-editor@0.55.1>dompurify': 3.5.0
 
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true

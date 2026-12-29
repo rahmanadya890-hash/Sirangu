@@ -1,0 +1,10 @@
+{
+  "description": "Pelanggan memindai QR code untuk melihat menu Sirangu dan memesan dengan mudah, sementara karyawan, admin, dan pemilik mengelola penjualan UMKM.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
