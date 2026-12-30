@@ -33,6 +33,7 @@ export default function StaffLogin({ role, signedOut = false }: { role: Role; si
   const router = useRouter()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -50,7 +51,29 @@ export default function StaffLogin({ role, signedOut = false }: { role: Role; si
       <p className="mt-0.5 text-center text-base text-muted">{descriptions[role]}</p>
       <form className="mt-7 grid gap-4" onSubmit={submit} onChange={() => { if (error) setError('') }}>
         <label className="block font-bold text-black">Username<input name="username" placeholder="Username" autoComplete="username" className={input} required maxLength={100} aria-invalid={!!error} /></label>
-        <label className="block font-bold text-black">Password<input name="password" type="password" placeholder="Password" autoComplete="current-password" className={input} required maxLength={256} aria-invalid={!!error} /></label>
+       <label className="block font-bold text-black">
+  Password
+  <div className="relative mt-1.5">
+    <input
+      name="password"
+      type={showPassword ? 'text' : 'password'}
+      placeholder="Password"
+      autoComplete="current-password"
+      className={`${input} pr-14`}
+      required
+      maxLength={256}
+      aria-invalid={!!error}
+    />
+    <button
+      type="button"
+      onClick={() => setShowPassword(!showPassword)}
+      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#746c70]"
+      aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+    >
+      {showPassword ? '🙈' : '👁️'}
+    </button>
+  </div>
+</label>
         {error && <p role="alert" className="rounded-[10px] bg-[#fae1d6] px-4 py-2 text-center text-sm font-bold text-wine">{error}</p>}
         <button type="submit" disabled={busy} className={`mt-2 min-h-12 bg-sirangu px-4 py-2 text-lg font-bold text-white disabled:opacity-70 ${role === 'pegawai' ? 'rounded-[16px]' : 'rounded-full'}`}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
       </form>
