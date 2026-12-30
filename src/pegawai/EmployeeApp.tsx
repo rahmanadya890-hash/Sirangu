@@ -136,7 +136,7 @@ function MaterialForm({ form, stock, onSave }: { form: FormMode; stock: Material
   const [id, setId] = useState(stock[0].id)
   const [date, setDate] = useState(() => dateValue())
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
- const selected = stock.find((material) => material.id === id) ?? stock[0]
+const selected = stock.find((material) => String(material.id) === String(id)) ?? stock[0]
 
 if (!selected) return null
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -150,6 +150,11 @@ if (!selected) return null
       setMessage({ error: true, text: form.id === 'adjust' ? 'Masukkan jumlah stok nol atau lebih.' : 'Masukkan jumlah lebih dari nol.' })
       return
     }
+    console.log('BAHAN DIPILIH:', {
+  id: selected.id,
+  nama: selected.name,
+  satuan: selected.unit,
+})
     const error = await onSave(form.id, selected.id, amount, form.id === 'incoming' ? date : dateValue(), note)
     setMessage(error ? { error: true, text: error } : { error: false, text: `${selected.name} berhasil dicatat.` })
     if (!error) element.reset()
